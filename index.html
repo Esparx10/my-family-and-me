@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>My Family &amp; Me</title>
+<style>
+:root{--bg:#FFF8EE;--ink:#2B2340;--pri:#6C4DF5;--ok:#22B573;--mut:#6b6480}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:ui-rounded,"Nunito","Segoe UI Rounded","Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.screen{max-width:920px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;position:relative}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+h1{font-size:clamp(28px,6vw,44px);margin:.2em 0}
+h2{margin:.2em 0}
+h3{margin:22px 0 8px}
+.sub,.hint{color:var(--mut)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn{background:var(--pri);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.btn.big{font-size:20px;padding:14px 26px}
+.btn.wide{width:100%;justify-content:center}
+.btn.ghost{background:#ece8ff;color:var(--pri);box-shadow:none}
+.btn.danger{background:#E5484D}
+.btn.rec{background:#E5484D;animation:pulse 1s infinite}
+.btn.round{width:64px;height:64px;border-radius:50%;justify-content:center;font-size:26px;padding:0}
+.inp,select{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid #ddd6f3;background:#fff;margin-top:6px;color:var(--ink)}
+.lbl{display:block;font-weight:700;margin:14px 0 4px}
+.lbl small{font-weight:400;color:var(--mut)}
+.gate{background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;position:relative;overflow:hidden;border:2px solid #e4ddff;user-select:none;touch-action:none}
+.gate.holding::after{content:"";position:absolute;inset:0;background:rgba(108,77,245,.3);transform-origin:left;animation:fill 1.2s linear forwards}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.tile-btn{border-radius:24px;padding:24px 12px;font-size:clamp(18px,3.5vw,26px);font-weight:800;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.tile-btn span{font-size:clamp(44px,9vw,68px)}
+.tile-btn.full{grid-column:1/-1}
+.c1{background:#FFD6E0}.c2{background:#C9F0FF}.c3{background:#D7F5C9}.c4{background:#FFE9B3}.c5{background:#E6DCFF}
+.back{font-size:28px;background:#fff;border-radius:50%;width:52px;height:52px;box-shadow:0 2px 6px rgba(0,0,0,.1);flex:none}
+.prompt{margin:10px auto 16px;background:#fff;border-radius:20px;padding:14px 20px;font-size:clamp(22px,5vw,34px);text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.06);cursor:pointer;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:min(92vw,62vh);margin:0 auto}
+.pic{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.12);border:5px solid #fff;transition:transform .15s,border-color .15s}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.pic:active{transform:scale(.97)}
+.pic.right{border-color:var(--ok);transform:scale(1.03)}
+.pic.wrong{opacity:.45;animation:shake .4s}
+.pic.hover{border-color:var(--pri);transform:scale(1.04)}
+.pic .nm{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);font-weight:800;font-size:clamp(14px,3vw,20px);padding:6px;text-align:center}
+.pic.matched .nm{background:var(--ok);color:#fff}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.stars{text-align:center;font-size:24px;min-height:32px;margin-top:12px}
+.names{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:18px auto 0;max-width:700px;min-height:64px}
+.namecard{background:#fff;border:3px solid var(--pri);color:var(--pri);border-radius:16px;padding:12px 18px;font-size:clamp(18px,4vw,24px);font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.12);touch-action:none;user-select:none;cursor:grab;position:relative;z-index:1}
+.namecard.drag{z-index:50;cursor:grabbing;box-shadow:0 10px 24px rgba(0,0,0,.25);transition:none}
+.namecard.back-anim{transition:transform .3s}
+.meet-card{background:#fff;border-radius:28px;padding:14px;box-shadow:0 6px 0 rgba(0,0,0,.1);width:min(80vw,54vh);cursor:pointer}
+.meet-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px;display:block}
+.meet-card .nm{font-size:clamp(26px,6vw,40px);font-weight:800;margin-top:10px}
+.meet-card .rl{color:var(--mut);font-size:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.row.end{justify-content:space-between;margin-top:26px}
+.conf{position:fixed;top:-60px;z-index:99;pointer-events:none;animation:fall 2s ease-in forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+@keyframes pulse{50%{opacity:.6}}
+.warn{background:#fff3e6;border-radius:12px;padding:12px;text-align:center;margin-top:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tab{padding:10px 14px;border-radius:12px;background:#fff;font-weight:700;border:2px solid #e4ddff}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.pcard{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.pcard small{display:block;color:var(--mut)}
+.pcard .tick{margin-left:auto;font-size:22px}
+.pcard.dim{opacity:.5}
+.thumb{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;background:#eee;display:flex;align-items:center;justify-content:center;font-size:26px}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{padding:10px 14px;border-radius:999px;background:#fff;border:2px solid #ddd6f3;font-weight:700}
+.chip.on{background:#e7fff2;border-color:var(--ok)}
+.chip.on::before{content:"✓ "}
+.photos{display:flex;flex-wrap:wrap;gap:10px}
+.ph{position:relative;width:110px;height:110px;border-radius:14px;overflow:hidden;background:#fff;border:3px solid var(--ok)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph.off{border-color:#ccc}
+.ph.off img{opacity:.35}
+.ph button{position:absolute;top:4px;left:4px;background:#fff;border-radius:50%;width:30px;height:30px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.ph .del{left:auto;right:4px}
+.ph.add{display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--pri);border:3px dashed #c9bff5;cursor:pointer}
+table.prog{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+.prog th,.prog td{padding:10px;text-align:left;border-bottom:1px solid #f0ecfa}
+.prog .who{display:flex;align-items:center;gap:10px}
+.prog .thumb{width:36px;height:36px;font-size:18px}
+.bar{display:inline-block;width:90px;height:10px;background:#eee;border-radius:9px;margin-right:8px;vertical-align:middle;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.st{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#eee;white-space:nowrap}
+.st.mastered{background:#d4f7e4;color:#0d7a45}.st.excellent{background:#e0f2ff;color:#0b5fa5}.st.learning{background:#fff2cc;color:#8a6100}.st.needs{background:#ffe0e0;color:#a32222}
+.ttl{text-align:center;margin:6px 0 0}
+.tree-wrap{overflow-x:auto;padding-bottom:10px}
+.tree{display:flex;flex-direction:column;gap:16px;min-width:max-content;padding:10px;margin:0 auto}
+.trow{display:flex;justify-content:center;gap:14px;align-items:flex-start}
+.unit{background:#fff;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.unit.center{background:#FFF1C9}
+.unit.dadside{background:#E8F4FF}.unit.momside{background:#FFEAF1}
+.adults,.kids{display:flex;gap:8px}
+.stem{width:3px;height:16px;background:#c9bff5;margin:4px 0}
+.blbl{font-size:12px;color:var(--mut);font-weight:800;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.node{display:flex;flex-direction:column;align-items:center;width:84px;gap:4px;font-weight:700;font-size:13px;text-align:center}
+.node .av{width:64px;height:64px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15);background:#eee;display:flex;align-items:center;justify-content:center;font-size:32px;transition:transform .2s}
+.node .av img{width:100%;height:100%;object-fit:cover}
+.node.me .av{background:#FFD84D}
+.node.lit .av{border-color:var(--ok);transform:scale(1.15)}
+.tq-names .pic .nm{position:static;background:#fff}
+.tq-names .pic{aspect-ratio:auto}
+.tq-names .pic img{aspect-ratio:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---------- data model ----------
+const RELS={
+  'Mommy':{g:'parents',sex:'f'},'Daddy':{g:'parents',sex:'m'},
+  'Brother':{g:'siblings',sex:'m'},'Sister':{g:'siblings',sex:'f'},
+  'Grandma':{g:'grand',sex:'f',side:1},'Grandpa':{g:'grand',sex:'m',side:1},
+  'Great-Grandma':{g:'grand',sex:'f',side:1},'Great-Grandpa':{g:'grand',sex:'m',side:1},
+  'Aunt':{g:'auntuncle',sex:'f',side:1},'Uncle':{g:'auntuncle',sex:'m',side:1},
+  'Cousin':{g:'cousins'},
+  'Friend':{g:'other'},'Other':{g:'other'}
+};
+const GROUPS={parents:'Parents',siblings:'Brothers & Sisters',grand:'Grandparents',auntuncle:'Aunts & Uncles',cousins:'Cousins',other:'Friends & Others'};
+const blank=()=>({child:'',people:[],groups:Object.keys(GROUPS),off:[]});
+
+// ---------- storage (IndexedDB: photos are too big for localStorage) ----------
+const DB={db:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('myfamily',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  get(k){return new Promise((res,rej)=>{const r=this.db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+  set(k,v){return new Promise((res,rej)=>{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+};
+let fam=blank();
+const save=()=>DB.set('family',fam).catch(e=>alert('Could not save: '+e));
+
+// ---------- helpers ----------
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const byId=id=>fam.people.find(p=>p.id===id);
+const onPhotos=p=>p.photos.filter(x=>x.on);
+const active=()=>fam.people.filter(p=>onPhotos(p).length&&fam.groups.includes(RELS[p.rel].g)&&!fam.off.includes(p.id));
+const PER_ROUND=4;
+function randPhoto(p){const ph=onPhotos(p);let pick=ph[Math.floor(Math.random()*ph.length)];
+  if(ph.length>1&&pick.src===p._last)pick=ph.find(x=>x.src!==p._last);p._last=pick.src;return pick.src}
+const back=()=>`<button class="back" data-act="home" aria-label="Back">⬅</button>`;
+
+// ---------- sound & speech ----------
+let actx;
+function tone(freqs,dur=.12,type='sine'){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
+  freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t+i*dur);g.gain.exponentialRampToValueAtTime(.25,t+i*dur+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*dur+dur*1.8);
+  o.connect(g).connect(actx.destination);o.start(t+i*dur);o.stop(t+i*dur+dur*2)})}catch(e){}}
+const cheer=()=>tone([523,659,784,1047]);
+const soft=()=>tone([392,330],.15,'triangle');
+function say(text,onend){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.9;u.pitch=1.15;if(onend)u.onend=onend;speechSynthesis.speak(u)}catch(e){onend&&onend()}}
+let curAudio=null;
+function playVoice(p,onend){if(!p.voice)return false;try{curAudio&&curAudio.pause();curAudio=new Audio(p.voice);if(onend)curAudio.onended=onend;curAudio.play().catch(()=>onend&&onend());return true}catch(e){return false}}
+let tok=0;
+function stopAll(){tok++;try{speechSynthesis.cancel()}catch(e){}curAudio&&curAudio.pause()}
+// speak praise, then the person's own voice message (if any), then move on
+function celebrate(text,p,next){const my=++tok;let done=false;const go=()=>{if(done||my!==tok)return;done=true;next()};
+  say(text,()=>{if(p&&p.voice)playVoice(p,()=>setTimeout(go,500));else setTimeout(go,600)});setTimeout(go,p&&p.voice?12000:5000)}
+function confetti(){const em=['🎉','⭐','💖','🌟','🎈','✨'];for(let i=0;i<28;i++){const s=document.createElement('span');s.className='conf';s.textContent=em[i%em.length];
+  s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.4+'s';s.style.fontSize=(24+Math.random()*24)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
+
+// ---------- learning: missed & new people come up more ----------
+function weight(p){const s=p.st,seen=s.right+s.wrong;let w=1;if(seen<3)w+=1.5;w+=(s.recent||[]).filter(x=>!x).length*1.5;return w}
+function pickWeighted(list,n){const out=[];let pool=[...list];while(out.length<n&&pool.length){const tot=pool.reduce((a,p)=>a+weight(p),0);let r=Math.random()*tot;
+  let pick=pool[pool.length-1];for(const p of pool){r-=weight(p);if(r<=0){pick=p;break}}out.push(pick);pool=pool.filter(x=>x!==pick)}return out}
+function record(p,ok){p.st.right+=ok?1:0;p.st.wrong+=ok?0:1;p.st.recent=[...(p.st.recent||[]),ok].slice(-5);save()}
+function stat(p){const t=p.st.right+p.st.wrong;if(!t)return{pct:null,label:'Not played yet',cls:'none'};const pct=Math.round(100*p.st.right/t);
+  const label=pct>=90&&t>=5?'Mastered':pct>=75?'Excellent':pct>=50?'Learning':'Needs practice';return{pct,label,cls:label.split(' ')[0].toLowerCase()}}
+
+// ---------- describing relationships ----------
+function sideWord(p){return p.side==='mom'?"Mommy's":p.side==='dad'?"Daddy's":''}
+function relText(p){const r=p.rel,sw=sideWord(p);
+  switch(r){case'Mommy':return'your mommy';case'Daddy':return'your daddy';case'Brother':return'your brother';case'Sister':return'your sister';
+  case'Grandma':case'Grandpa':return sw?`${sw} ${r==='Grandma'?'mommy':'daddy'}, your ${r.toLowerCase()}`:`your ${r.toLowerCase()}`;
+  case'Great-Grandma':case'Great-Grandpa':case'Aunt':case'Uncle':return `your ${r.toLowerCase()}`+(sw?` on ${sw} side`:'');
+  case'Cousin':{const par=byId(p.parentId);return'your cousin'+(par?`, ${par.name}'s ${par.rel==='Aunt'?'':''}kid`:'')}
+  default:return'your '+r.toLowerCase()}}
+function describe(p){const sx=RELS[p.rel].sex;const pr=sx==='f'?'She is':sx==='m'?'He is':'That is';return `This is ${p.name}. ${pr} ${relText(p)}!`}
+
+// ---------- state ----------
+let view='onboard',ptab='family',draft=null,meetIdx=0,round=null,mround=null,tq=null,recording=null,streak=0;
+
+// ---------- views ----------
+function vOnboard(){return `<div class="screen center">
+<div style="font-size:72px">👨‍👩‍👧‍👦</div><h1>My Family &amp; Me</h1>
+<p class="sub">A game that helps your child learn the names of the people who love them.</p>
+<label class="lbl" style="width:min(420px,90vw);text-align:left">Your child's name<input id="childName" class="inp" placeholder="e.g. Leo"></label>
+<button class="btn big" data-act="startSetup">Start</button>
+<button class="btn ghost" data-act="sample">Try it with a sample family</button>
+<p class="sub" style="margin-top:18px">Someone sent you a family file?</p>
+<label class="btn">📂 Open family file<input type="file" accept=".json,application/json,text/plain,*/*" data-f="import" hidden></label></div>`}
+
+function vHome(){const n=active().length;return `<div class="screen">
+<div class="top"><h1>${esc(fam.child)}'s Family</h1><button class="gate" data-hold="1">🔒 Grown-ups (hold)</button></div>
+<div class="menu">
+<button class="tile-btn c1" data-act="go" data-v="meet"><span>👋</span>Meet My Family</button>
+<button class="tile-btn c2" data-act="go" data-v="find"><span>🔍</span>Find Me</button>
+<button class="tile-btn c5 full" data-act="go" data-v="match"><span>✋🖼️</span>Match the Names</button>
+<button class="tile-btn c3" data-act="go" data-v="tree"><span>🌳</span>Family Tree</button>
+<button class="tile-btn c4" data-act="go" data-v="tgame"><span>🧩</span>Tree Game</button></div>
+${n<2?`<p class="warn">Ask a grown-up to add at least 2 family members with pictures (hold the 🔒 button).</p>`:''}</div>`}
+
+function vMeet(){const list=active();if(!list.length)return `<div class="screen">${back()}<p class="warn">No one to meet yet.</p></div>`;
+  const p=list[((meetIdx%list.length)+list.length)%list.length];
+  return `<div class="screen center">
+<div style="align-self:flex-start">${back()}</div>
+<div class="meet-card" data-act="meetSay"><img src="${randPhoto(p)}" alt=""><div class="nm">${esc(p.name)}</div><div class="rl">${esc(relText(p))}</div></div>
+<div class="row"><button class="btn round" data-act="meetPrev">◀</button><button class="btn round" data-act="meetSay">🔊</button><button class="btn round" data-act="meetNext">▶</button></div></div>`}
+function meetSpeak(){const list=active();if(!list.length)return;const p=list[((meetIdx%list.length)+list.length)%list.length];stopAll();say(describe(p),()=>playVoice(p))}
+
+// --- Find Me: "Where is Uncle David?" tap the right picture
+function newFind(){const pool=active();if(pool.length<2){round=null;render();return}
+  const target=pickWeighted(pool.filter(p=>!round||p.id!==round.target.id),1)[0]||pool[0];
+  const others=shuffle(pool.filter(p=>p.id!==target.id)).slice(0,PER_ROUND-1);
+  round={target,tried:false,done:false,opts:shuffle([target,...others]).map(p=>({p,src:randPhoto(p),state:''}))};
+  render();say(`Where is ${target.name}?`)}
+function vFind(){if(!round)return `<div class="screen">${back()}<p class="warn">Add at least 2 family members with pictures first.</p></div>`;
+  return `<div class="screen">${back()}
+<div class="prompt" data-act="repeat">🔊 Where is <b>${esc(round.target.name)}</b>?</div>
+<div class="grid">${round.opts.map((o,i)=>`<button class="pic ${o.state}" data-act="pick" data-i="${i}"><img src="${o.src}" alt="">${o.state?`<div class="nm">${esc(o.p.name)}</div>`:''}</button>`).join('')}</div>
+<div class="stars">${'⭐'.repeat(Math.min(streak,12))}</div></div>`}
+
+// --- Match the Names: drag each name onto the right picture
+function newMatch(){const pool=active();if(pool.length<2){mround=null;render();return}
+  const ppl=pickWeighted(pool,PER_ROUND);
+  mround={pics:shuffle(ppl).map(p=>({p,src:randPhoto(p)})),names:shuffle(ppl.map(p=>p.id)),matched:new Set(),missed:new Set()};
+  render();say('Drag each name to the right picture!')}
+function vMatch(){if(!mround)return `<div class="screen">${back()}<p class="warn">Add at least 2 family members with pictures first.</p></div>`;
+  const left=mround.names.filter(id=>!mround.matched.has(id));
+  return `<div class="screen">${back()}
+<div class="prompt" data-act="matchHelp">✋ Drag the name to the picture</div>
+<div class="grid">${mround.pics.map(o=>{const m=mround.matched.has(o.p.id);return `<div class="pic ${m?'right matched':''}" data-pid="${o.p.id}"><img src="${o.src}" alt="">${m?`<div class="nm">${esc(o.p.name)}</div>`:''}</div>`}).join('')}</div>
+<div class="names">${left.map(id=>`<div class="namecard" data-nid="${id}">${esc(byId(id).name)}</div>`).join('')}</div></div>`}
+function matchDrop(nid,pid,card){const p=byId(nid);
+  if(nid===pid){if(!mround.missed.has(nid))record(p,true);mround.matched.add(nid);cheer();render();
+    if(mround.matched.size===mround.pics.length){confetti();streak++;celebrate('Great job! You matched everyone!',null,()=>{if(view==='match')newMatch()})}
+    else say(`Yes! That's ${p.name}!`);
+  }else{if(!mround.missed.has(nid)){record(p,false);mround.missed.add(nid)}soft();
+    const other=byId(pid);say(`That's ${other.name}. Where is ${p.name}?`);
+    const pic=app.querySelector(`.pic[data-pid="${pid}"]`);if(pic){pic.classList.add('wrong');setTimeout(()=>pic.classList.remove('wrong'),450)}
+    card.classList.add('back-anim');card.style.transform='';setTimeout(()=>card.classList.remove('back-anim'),320)}}
+
+// drag with pointer events (works for finger and mouse)
+let drag=null;
+app.addEventListener('pointerdown',e=>{const c=e.target.closest('.namecard');if(!c||view!=='match')return;e.preventDefault();
+  c.setPointerCapture(e.pointerId);drag={c,id:c.dataset.nid,x:e.clientX,y:e.clientY,moved:false,over:null};c.classList.add('drag');
+  const p=byId(drag.id);say(p.name)});
+app.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;
+  drag.c.style.transform=`translate(${dx}px,${dy}px) scale(1.08)`;
+  drag.c.style.visibility='hidden';const under=document.elementFromPoint(e.clientX,e.clientY);drag.c.style.visibility='';
+  const pic=under&&under.closest('.pic[data-pid]');const ok=pic&&!pic.classList.contains('matched')?pic:null;
+  if(ok!==drag.over){drag.over&&drag.over.classList.remove('hover');ok&&ok.classList.add('hover');drag.over=ok}});
+function endDrag(){if(!drag)return;const d=drag;drag=null;d.c.classList.remove('drag');d.over&&d.over.classList.remove('hover');
+  if(d.over&&d.moved)matchDrop(d.id,d.over.dataset.pid,d.c);else{d.c.classList.add('back-anim');d.c.style.transform='';setTimeout(()=>d.c.classList.remove('back-anim'),320)}}
+app.addEventListener('pointerup',endDrag);app.addEventListener('pointercancel',endDrag);
+
+// --- Family tree
+function node(p){if(!p)return `<div class="node me"><div class="av">⭐</div><span>${esc(fam.child)}</span></div>`;
+  const ph=onPhotos(p)[0]||p.photos[0];return `<button class="node" data-act="who" data-id="${p.id}"><div class="av">${ph?`<img src="${ph.src}" alt="">`:'🙂'}</div><span>${esc(p.name)}</span></button>`}
+function partnerOf(a){return fam.people.find(x=>x.id!==a.id&&(x.id===a.partnerId||x.partnerId===a.id))}
+function unitsFor(list){const seen=new Set(),units=[];for(const a of list){if(seen.has(a.id))continue;seen.add(a.id);const u=[a];const pt=partnerOf(a);
+  if(pt&&list.includes(pt)&&!seen.has(pt.id)){u.push(pt);seen.add(pt.id)}units.push(u)}return units}
+function unitHTML(adults,kids,cls,label){return `<div class="unit ${cls||''}">${label?`<div class="blbl">${label}</div>`:''}<div class="adults">${adults.join('')}</div>${kids.length?`<div class="stem"></div><div class="kids">${kids.join('')}</div>`:''}</div>`}
+function vTree(){const P=fam.people,g=p=>RELS[p.rel].g;
+  const gp=s=>P.filter(p=>g(p)==='grand'&&(p.side||'')===s);
+  const au=s=>P.filter(p=>g(p)==='auntuncle'&&(p.side||'')===s);
+  const kidsOf=ids=>P.filter(p=>p.rel==='Cousin'&&ids.includes(p.parentId));
+  const sideUnits=(s,cls)=>unitsFor(au(s)).map(u=>unitHTML(u.map(node),kidsOf(u.map(x=>x.id)).map(node),cls)).join('');
+  const auIds=new Set(P.filter(p=>g(p)==='auntuncle').map(p=>p.id));
+  const loose=P.filter(p=>p.rel==='Cousin'&&!auIds.has(p.parentId));
+  const others=P.filter(p=>g(p)==='other');
+  const parents=P.filter(p=>g(p)==='parents'),sibs=P.filter(p=>g(p)==='siblings');
+  return `<div class="screen">${back()}<h2 class="ttl">🌳 ${esc(fam.child)}'s Family Tree</h2><p class="hint" style="text-align:center">Tap anyone to hear who they are.</p>
+<div class="tree-wrap"><div class="tree">
+<div class="trow">${gp('dad').length?unitHTML(gp('dad').map(node),[],'dadside',"Daddy's side"):''}${gp('').length?unitHTML(gp('').map(node),[],'','Grandparents'):''}${gp('mom').length?unitHTML(gp('mom').map(node),[],'momside',"Mommy's side"):''}</div>
+<div class="trow">${sideUnits('dad','dadside')}${unitHTML(parents.map(node),[node(null),...sibs.map(node)],'center')}${sideUnits('mom','momside')}${sideUnits('','')}</div>
+${loose.length?`<div class="trow">${unitHTML([],loose.map(node),'','Cousins')}</div>`:''}
+${others.length?`<div class="trow">${unitHTML([],others.map(node),'','Friends &amp; others')}</div>`:''}
+</div></div></div>`}
+
+// --- Tree game: relationship questions
+function treeQuestions(pool){const ids=new Set(pool.map(p=>p.id)),qs=[];const same=f=>new Set(pool.filter(f).map(p=>p.id));
+  for(const p of pool){
+    if((p.rel==='Grandma'||p.rel==='Grandpa')&&p.side){const w=p.side==='mom'?'Mommy':'Daddy';qs.push({q:`Who is ${w}'s ${p.rel==='Grandma'?'mommy':'daddy'}?`,a:p,bad:same(x=>x.rel===p.rel&&x.side===p.side)})}
+    if((p.rel==='Aunt'||p.rel==='Uncle')&&p.side){const w=p.side==='mom'?'Mommy':'Daddy';qs.push({q:`Find ${p.rel==='Aunt'?'an aunt':'an uncle'} on ${w}'s side!`,a:p,bad:same(x=>x.rel===p.rel&&x.side===p.side)})}
+    if(p.rel==='Cousin'){qs.push({q:'Who is your cousin?',a:p,bad:same(x=>x.rel==='Cousin')});
+      const par=byId(p.parentId);if(par&&ids.has(par.id)){const pt=partnerOf(par);
+        qs.push({q:`Who is ${p.name}'s ${par.rel==='Aunt'?'mommy':'daddy'}?`,a:par,bad:same(x=>pt&&x.id===pt.id&&x.rel===par.rel)});
+        qs.push({q:`Who is ${par.name}'s kid?`,a:p,bad:same(x=>x.rel==='Cousin'&&(x.parentId===par.id||(pt&&x.parentId===pt.id)))})}}
+    if(p.rel==='Brother'||p.rel==='Sister')qs.push({q:`Who is your ${p.rel.toLowerCase()}?`,a:p,bad:same(x=>x.rel===p.rel)});
+    if(p.rel==='Great-Grandma'||p.rel==='Great-Grandpa')qs.push({q:`Who is your ${p.rel.toLowerCase()}?`,a:p,bad:same(x=>x.rel===p.rel)});
+  }
+  return qs.filter(q=>pool.some(x=>x.id!==q.a.id&&!q.bad.has(x.id)))}
+function newTQ(){const pool=active(),qs=treeQuestions(pool);if(!qs.length){tq=null;render();return}
+  let q=qs[Math.floor(Math.random()*qs.length)];if(tq&&qs.length>1&&q.q===tq.q)q=qs.find(x=>x.q!==tq.q);
+  const wrong=shuffle(pool.filter(x=>x.id!==q.a.id&&!q.bad.has(x.id))).slice(0,PER_ROUND-1);
+  tq={q:q.q,a:q.a,done:false,opts:shuffle([q.a,...wrong]).map(p=>({p,src:randPhoto(p),state:''}))};render();say(q.q)}
+function vTGame(){if(!tq)return `<div class="screen">${back()}<p class="warn">Add grandparents, aunts, uncles or cousins (with their side of the family) to play the Tree Game.</p></div>`;
+  return `<div class="screen tq-names">${back()}<div class="prompt" data-act="tqRepeat">🔊 ${esc(tq.q)}</div>
+<div class="grid">${tq.opts.map((o,i)=>`<button class="pic ${o.state}" data-act="tpick" data-i="${i}"><img src="${o.src}" alt=""><div class="nm">${esc(o.p.name)}</div></button>`).join('')}</div>
+<div class="stars">${'⭐'.repeat(Math.min(streak,12))}</div></div>`}
+
+// --- Grown-ups area
+function relLine(p){const s=p.side==='mom'?" · Mommy's side":p.side==='dad'?" · Daddy's side":'';return esc(p.rel)+s}
+function thumb(p){const ph=onPhotos(p)[0]||p.photos[0];return `<div class="thumb">${ph?`<img src="${ph.src}" alt="">`:'🙂'}</div>`}
+function vParent(){const tabs=[['family','👨‍👩‍👧 Family'],['plays','🎯 Who plays'],['progress','📈 Progress'],['settings','📤 Send &amp; settings']];
+  return `<div class="screen"><div class="top"><h2>Grown-ups</h2><button class="btn" data-act="home">Play ▶</button></div>
+<div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${ptab===k?'on':''}" data-act="ptab" data-t="${k}">${l}</button>`).join('')}</div>
+${({family:pFamily,plays:pPlays,progress:pProgress,settings:pSettings})[ptab]()}</div>`}
+function pFamily(){const by=Object.keys(GROUPS).map(g=>[g,fam.people.filter(p=>RELS[p.rel].g===g)]).filter(([,l])=>l.length);
+  return `<button class="btn big wide" data-act="addPerson">＋ Add family member</button>
+${by.map(([g,l])=>`<h3>${GROUPS[g]}</h3><div class="plist">${l.map(p=>`<button class="pcard" data-act="editPerson" data-id="${p.id}">${thumb(p)}<div><b>${esc(p.name)}</b><small>${relLine(p)} · ${p.photos.length} photo${p.photos.length===1?'':'s'}${p.voice?' · 🎙':''}</small></div></button>`).join('')}</div>`).join('')||'<p class="hint">No one yet. Start with Mommy and Daddy!</p>'}`}
+function pPlays(){return `<p class="hint">Each round shows <b>${PER_ROUND} pictures</b>. Choose which groups and people are in the game. To choose which pictures of a person are used, open them in the Family tab.</p>
+<div class="chips">${Object.entries(GROUPS).map(([g,l])=>`<button class="chip ${fam.groups.includes(g)?'on':''}" data-act="toggleGroup" data-g="${g}">${l}</button>`).join('')}</div>
+<div class="plist">${fam.people.map(p=>{const gOn=fam.groups.includes(RELS[p.rel].g),on=gOn&&!fam.off.includes(p.id),n=onPhotos(p).length;
+  return `<button class="pcard ${on&&n?'':'dim'}" data-act="togglePerson" data-id="${p.id}" ${gOn?'':'disabled'}>${thumb(p)}<div><b>${esc(p.name)}</b><small>${esc(p.rel)} · ${n} picture${n===1?'':'s'} in game${n?'':' (add one!)'}</small></div><span class="tick">${on&&n?'✅':'⬜'}</span></button>`}).join('')}</div>
+<p class="hint">${active().length} people in the game right now.</p>`}
+function pProgress(){const rows=[...fam.people].sort((a,b)=>(stat(b).pct??-1)-(stat(a).pct??-1));
+  return `<table class="prog"><tr><th>Family member</th><th>Recognition</th><th>Status</th></tr>${rows.map(p=>{const s=stat(p);
+  return `<tr><td><div class="who">${thumb(p)}${esc(p.name)}</div></td><td>${s.pct==null?'—':`<span class="bar"><i style="width:${s.pct}%"></i></span>${s.pct}%`}</td><td><span class="st ${s.cls}">${s.label}</span></td></tr>`}).join('')}</table>
+<p class="hint">Counts the first try for each person in Find Me and Match the Names. Names your child misses come up more often. Wrong answers are never punished.</p>
+<button class="btn ghost" data-act="resetProgress">Reset progress</button>`}
+function pSettings(){return `<label class="lbl">Child's name<input class="inp" data-f="childName" value="${esc(fam.child)}"></label>
+<h3>Send to family</h3><p class="hint">Sends your family (pictures, names, voices) as one file, for example on WhatsApp. Also send this page's link. They open the link, tap <b>Open family file</b> and pick the file. Your pictures are never put online. Added someone new? Send the file again.</p>
+<div class="row"><button class="btn big" data-act="share">📤 Send to family</button><button class="btn ghost" data-act="copyLink">🔗 Copy app link</button></div>
+<h3>Got a family file?</h3>
+<div class="row"><label class="btn">📂 Open family file<input type="file" accept=".json,application/json,text/plain,*/*" data-f="import" hidden></label><button class="btn ghost" data-act="export">💾 Save a copy</button></div>
+<h3>Start over</h3><button class="btn danger" data-act="wipe">Erase everything</button>`}
+
+function vEdit(){const d=draft,R=RELS[d.rel],c=esc(fam.child);
+  const aus=fam.people.filter(p=>RELS[p.rel].g==='auntuncle'&&p.id!==d.id);
+  return `<div class="screen">
+<div class="top"><button class="back" data-act="cancelEdit">⬅</button><h2 style="flex:1">${d._new?'Add':'Edit'} family member</h2></div>
+<label class="lbl">What does ${c} call them?<input class="inp" data-f="name" value="${esc(d.name)}" placeholder="e.g. Grandma Rose, Teta, Uncle David"></label>
+<label class="lbl">Who are they to ${c}?<select data-f="rel">${Object.keys(RELS).map(r=>`<option ${r===d.rel?'selected':''}>${r}</option>`).join('')}</select></label>
+${R.side?`<label class="lbl">Which side of the family?<select data-f="side"><option value="" ${!d.side?'selected':''}>Not sure / both</option><option value="dad" ${d.side==='dad'?'selected':''}>Daddy's side</option><option value="mom" ${d.side==='mom'?'selected':''}>Mommy's side</option></select></label>`:''}
+${d.rel==='Cousin'?`<label class="lbl">Whose child are they? <small>(their mommy or daddy, an aunt or uncle)</small><select data-f="parentId"><option value="">Not added yet</option>${aus.map(p=>`<option value="${p.id}" ${d.parentId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>`:''}
+${R.g==='auntuncle'?`<label class="lbl">Married to / partner <small>(optional)</small><select data-f="partnerId"><option value="">—</option>${aus.map(p=>`<option value="${p.id}" ${d.partnerId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>`:''}
+<div class="lbl">Pictures <small>· add several (different places, ages, hairstyles) · tap ✓ to use or skip a picture in the game</small></div>
+<div class="photos">${d.photos.map((ph,i)=>`<div class="ph ${ph.on?'':'off'}"><img src="${ph.src}" alt=""><button data-act="phToggle" data-i="${i}" title="Use in game">${ph.on?'✓':'✕'}</button><button class="del" data-act="phDel" data-i="${i}" title="Delete">🗑</button></div>`).join('')}
+<label class="ph add" title="Add pictures">＋<input type="file" accept="image/*" multiple data-f="photos" hidden></label></div>
+<div class="lbl">Voice message <small>· e.g. "Hi ${c}, it's Grandma! I love you!" · plays when ${c} gets them right</small></div>
+<div class="row">${recording?'<button class="btn rec" data-act="recStop">⏹ Stop</button>':'<button class="btn" data-act="recStart">🎙 Record</button>'}
+${d.voice&&!recording?'<button class="btn ghost" data-act="recPlay">▶ Play</button><button class="btn ghost" data-act="recDel">Remove</button>':''}</div>
+<div class="row end">${d._new?'<span></span>':'<button class="btn danger" data-act="delPerson">Delete</button>'}<button class="btn big" data-act="savePerson">Save</button></div></div>`}
+
+// ---------- render ----------
+function render(){app.innerHTML=({onboard:vOnboard,home:vHome,meet:vMeet,find:vFind,match:vMatch,tree:vTree,tgame:vTGame,parent:vParent,edit:vEdit})[view]()}
+
+// ---------- photos ----------
+function resize(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const m=720,s=Math.min(1,m/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};
+  img.onerror=rej;img.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+
+// ---------- sample family (placeholder pictures) ----------
+function av(e,bg){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><text x="100" y="142" font-size="118" text-anchor="middle">${e}</text></svg>`)}
+function sample(){const bgs=[['#FFD6E0','#FFE9B3'],['#C9F0FF','#D7F5C9'],['#E6DCFF','#FFD6E0'],['#D7F5C9','#C9F0FF'],['#FFE9B3','#E6DCFF']];let k=0;
+  const mk=(name,rel,side,e,x={})=>{const b=bgs[k++%bgs.length];return{id:uid(),name,rel,side,parentId:'',partnerId:'',photos:[{src:av(e,b[0]),on:true},{src:av(e,b[1]),on:true}],voice:'',st:{right:0,wrong:0,recent:[]},...x}};
+  const david=mk('Uncle David','Uncle','dad','🧔'),sarah=mk('Aunt Sarah','Aunt','dad','👩‍🦰'),rania=mk('Aunt Rania','Aunt','mom','👩🏻');
+  david.partnerId=sarah.id;sarah.partnerId=david.id;
+  fam={child:'Leo',groups:Object.keys(GROUPS),off:[],people:[
+    mk('Mommy','Mommy','','👩'),mk('Daddy','Daddy','','👨'),mk('Mia','Sister','','👧'),
+    mk('Teta','Grandma','mom','👵'),mk('Jiddo','Grandpa','mom','👴'),mk('Nana','Grandma','dad','👵🏼'),mk('Pop','Grandpa','dad','👴🏼'),
+    david,sarah,rania,
+    mk('Cousin Maya','Cousin','dad','👧🏽',{parentId:david.id}),mk('Cousin Sam','Cousin','dad','👦🏻',{parentId:david.id}),mk('Cousin Adam','Cousin','mom','👦🏽',{parentId:rania.id})]};
+  save();view='home';render()}
+
+// ---------- actions ----------
+const ACT={
+  startSetup(){const n=document.getElementById('childName').value.trim();if(!n)return;fam.child=n;save();view='parent';ptab='family';render()},
+  sample,
+  go(el){stopAll();view=el.dataset.v;if(view==='find')newFind();else if(view==='match')newMatch();else if(view==='tgame')newTQ();
+    else{if(view==='meet')meetIdx=0;render();if(view==='meet')meetSpeak();if(view==='tree')say(`This is ${fam.child}'s family!`)}},
+  home(){stopAll();view='home';render()},
+  meetPrev(){meetIdx--;render();meetSpeak()},meetNext(){meetIdx++;render();meetSpeak()},meetSay(){meetSpeak()},
+  repeat(){round&&say(`Where is ${round.target.name}?`)},
+  matchHelp(){say('Drag each name to the right picture!')},
+  tqRepeat(){tq&&say(tq.q)},
+  pick(el){const o=round.opts[+el.dataset.i];if(round.done||o.state==='wrong')return;
+    if(o.p.id===round.target.id){if(!round.tried)record(o.p,true);o.state='right';round.done=true;streak++;cheer();confetti();render();
+      celebrate(`Yes! That's ${o.p.name}!`,o.p,()=>{if(view==='find')newFind()})}
+    else{if(!round.tried){record(round.target,false);round.tried=true}o.state='wrong';soft();render();say(`That's ${o.p.name}. Where is ${round.target.name}?`)}},
+  tpick(el){const o=tq.opts[+el.dataset.i];if(tq.done||o.state==='wrong')return;
+    if(o.p.id===tq.a.id){o.state='right';tq.done=true;streak++;cheer();confetti();render();celebrate('Yes! '+describe(o.p),null,()=>{if(view==='tgame')newTQ()})}
+    else{o.state='wrong';soft();render();say(`That's ${o.p.name}. Try again!`)}},
+  who(el){const p=byId(el.dataset.id);app.querySelectorAll('.node.lit').forEach(n=>n.classList.remove('lit'));el.classList.add('lit');stopAll();say(describe(p),()=>playVoice(p))},
+  ptab(el){ptab=el.dataset.t;render()},
+  addPerson(){draft={id:uid(),name:'',rel:'Grandma',side:'',parentId:'',partnerId:'',photos:[],voice:'',st:{right:0,wrong:0,recent:[]},_new:true};view='edit';render()},
+  editPerson(el){draft=structuredClone(byId(el.dataset.id));view='edit';render()},
+  cancelEdit(){if(recording)recording.stop();draft=null;view='parent';render()},
+  phToggle(el){const ph=draft.photos[+el.dataset.i];ph.on=!ph.on;render()},
+  phDel(el){if(confirm('Delete this picture?')){draft.photos.splice(+el.dataset.i,1);render()}},
+  async recStart(){try{const s=await navigator.mediaDevices.getUserMedia({audio:true});const r=new MediaRecorder(s),ch=[];
+      r.ondataavailable=e=>ch.push(e.data);r.onstop=()=>{s.getTracks().forEach(t=>t.stop());const fr=new FileReader();fr.onload=()=>{draft&&(draft.voice=fr.result);recording=null;render()};fr.readAsDataURL(new Blob(ch,{type:r.mimeType}))};
+      r.start();recording=r;render();setTimeout(()=>{if(recording===r)r.stop()},20000)}catch(e){alert('Could not use the microphone: '+e.message)}},
+  recStop(){recording&&recording.stop()},
+  recPlay(){playVoice(draft)},
+  recDel(){draft.voice='';render()},
+  savePerson(){const name=(draft.name||'').trim();if(!name){alert('Please type what your child calls them.');return}
+    const d={...draft,name};delete d._new;
+    if(d.rel==='Cousin'&&d.parentId){const par=byId(d.parentId);if(par)d.side=par.side||''}
+    const i=fam.people.findIndex(x=>x.id===d.id);if(i>=0)fam.people[i]=d;else fam.people.push(d);
+    fam.people.forEach(x=>{if(x.id!==d.id&&x.partnerId===d.id&&x.id!==d.partnerId)x.partnerId=''});
+    if(d.partnerId){const pt=byId(d.partnerId);if(pt)pt.partnerId=d.id}
+    save();draft=null;view='parent';render()},
+  delPerson(){if(!confirm(`Delete ${draft.name||'this person'} and their pictures?`))return;const id=draft.id;
+    fam.people=fam.people.filter(p=>p.id!==id);fam.people.forEach(p=>{if(p.parentId===id)p.parentId='';if(p.partnerId===id)p.partnerId=''});fam.off=fam.off.filter(x=>x!==id);
+    save();draft=null;view='parent';render()},
+  toggleGroup(el){const g=el.dataset.g;fam.groups=fam.groups.includes(g)?fam.groups.filter(x=>x!==g):[...fam.groups,g];save();render()},
+  togglePerson(el){const id=el.dataset.id;fam.off=fam.off.includes(id)?fam.off.filter(x=>x!==id):[...fam.off,id];save();render()},
+  resetProgress(){if(confirm('Reset all progress?')){fam.people.forEach(p=>p.st={right:0,wrong:0,recent:[]});save();render()}},
+  async share(){const name=`${fam.child||'family'}-family.json`;const file=new File([JSON.stringify(fam)],name,{type:'application/json'});
+    const text=`${fam.child}'s family game! Open ${location.href.split('?')[0]} and tap "Open family file", then pick this file.`;
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}}catch(e){if(e.name==='AbortError')return}
+    ACT.export();alert('Your family file was saved. Send it on WhatsApp as a Document (📎 → Document), together with this link:\n'+location.href.split('?')[0])},
+  async copyLink(){const u=location.href.split('?')[0];try{await navigator.clipboard.writeText(u);alert('Link copied: '+u)}catch(e){prompt('Copy this link:',u)}},
+  export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(fam)],{type:'application/json'}));a.download=`${fam.child||'family'}-family.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
+  wipe(){if(confirm('Erase all family members, pictures and progress on this device?')){fam=blank();save();view='onboard';render()}}
+};
+app.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f)f(el,e)});
+async function onField(el,ev){const f=el.dataset.f;
+  if(f==='childName'){if(el.value.trim()){fam.child=el.value.trim();save()}return}
+  if(f==='import'&&ev==='change'){const file=el.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(!Array.isArray(d.people))throw new Error('not a family file');
+    fam=Object.assign(blank(),d);save();view='home';render()}catch(e){alert('Could not open that file: '+e.message)}return}
+  if(!draft)return;
+  if(f==='photos'&&ev==='change'){for(const file of el.files){try{draft.photos.push({src:await resize(file),on:true})}catch(e){}}render();return}
+  if(f==='name'){draft.name=el.value;return}
+  if(ev==='change'&&['rel','side','parentId','partnerId'].includes(f)){draft[f]=el.value;
+    if(f==='rel'){if(!RELS[draft.rel].side)draft.side='';if(draft.rel!=='Cousin')draft.parentId='';if(RELS[draft.rel].g!=='auntuncle')draft.partnerId=''}render()}}
+app.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.f)onField(e.target,'input')});
+app.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.f)onField(e.target,'change')});
+// grown-ups gate: press and hold so a child can't wander in
+let holdT=null;
+app.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-hold]');if(!g)return;g.classList.add('holding');holdT=setTimeout(()=>{stopAll();view='parent';render()},1200)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>app.addEventListener(t,e=>{if(holdT){clearTimeout(holdT);holdT=null;app.querySelectorAll('.holding').forEach(x=>x.classList.remove('holding'))}},true));
+
+// ---------- start ----------
+(async()=>{try{await DB.open();const f=await DB.get('family');if(f)fam=Object.assign(blank(),f)}catch(e){}view=fam.child?'home':'onboard';render()})();
+</script>
+</body>
+</html>
